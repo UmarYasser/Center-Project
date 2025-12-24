@@ -11,7 +11,24 @@ const db = {};
 
 let sequelize;
 if (config.use_env_variable) {
-  sequelize = new Sequelize(process.env[config.use_env_variable], config);
+  // Decide where the connection string comes from.
+  const candidateName = config.use_env_variable;
+  const envValue = process.env[candidateName];
+  const looksLikeUrl = (s) => typeof s === 'string' && /^(postgres|postgresql):\/\//i.test(s);
+
+  let connectionString = undefined;
+  if (envValue && envValue.length) connectionString = envValue;
+  else if (looksLikeUrl(candidateName)) connectionString = candidateName;
+
+  if (!connectionString) {
+    console.error('Sequelize connection string missing. Debug info:');
+    console.error('  NODE_ENV =', process.env.NODE_ENV || 'undefined');
+    console.error('  config.use_env_variable =', candidateName);
+    console.error('  process.env[' + candidateName + '] =', envValue);
+    throw new Error('Missing database connection string. Ensure dotenv runs before models are required and that the env var exists.');
+  }
+
+  sequelize = new Sequelize(connectionString, config);
 } else {
   sequelize = new Sequelize('Center', 'postgres', 'sql_professional', {
     host: 'localhost',

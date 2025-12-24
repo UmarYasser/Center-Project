@@ -2,22 +2,19 @@
   "development": {
     "username": "postgres",
     "password": "sql_professional",
-    "database": "Center",
+    "database": "center",
     "host": "localhost",
-    "dialect": "postgres"
-  },
-  "test": {
-    "username": "root",
-    "password": null,
-    "database": "database_test",
-    "host": "127.0.0.1",
-    "dialect": "mysql"
+    "dialect": "postgres",
+    "use_env_variable": "DATABASE_URL"
   },
   "production": {
-    "username": "postgres",
-    "password": "sql_professional",
-    "database": "Center",
-    "host": "localhost",
-    "dialect": "postgres"
+    "use_env_variable": "DATABASE_URL",
+    "dialect": "postgres",
+    "dialectOptions": {
+      "ssl": {
+        "require": true,
+        "rejectUnauthorized": false
+      }
+    }
   }
 }
